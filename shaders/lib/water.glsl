@@ -2,6 +2,10 @@
 Water reflection and refraction related functions.
 */
 
+#if SSR_TYPE == 2
+    #include "/lib/ssr_hq.glsl"
+#endif
+
 float linearizeDepth(float depth) {
     return gbufferProjection[3][2] / (gbufferProjection[2][2] + 2.0 * depth - 1.0);
 }
@@ -174,6 +178,14 @@ vec3 get_normals(vec3 bump, vec3 fragpos) {
 }
 
 vec4 reflection_calc(vec3 fragpos, vec3 normal, vec3 reflected, inout float infinite, float dither) {
+    #if SSR_TYPE == 2  // High quality ray tracing
+        vec4 hit = hq_raytrace(depthtex1, fragpos, reflected, dither);
+        infinite = 1.0 - hit.z;
+        // On a miss, use what is on screen where the ray ends (like the classic raymarcher):
+        // distant terrain at the horizon is still reflected.
+        return vec4(texture2DLod(gaux1, hit.xy, 0.0).rgb, hit.w);
+    #endif
+
     #if SSR_TYPE == 0  // Flipped image
         #if defined DISTANT_HORIZONS || defined VOXY
             vec3 pos = camera_to_screen(fragpos + reflected * 768.0);
@@ -245,6 +257,14 @@ vec3 water_shader(
 //  GLASS
 
 vec4 cristal_reflection_calc(vec3 fragpos, vec3 normal, inout float infinite, float dither) {
+    #if SSR_TYPE == 2  // High quality ray tracing
+        vec4 hit = hq_raytrace(depthtex1, fragpos, reflect(normalize(fragpos), normal), dither);
+        infinite = 1.0 - hit.z;
+        // On a miss, use what is on screen where the ray ends (like the classic raymarcher):
+        // distant terrain at the horizon is still reflected.
+        return vec4(texture2DLod(gaux1, hit.xy, 0.0).rgb, hit.w);
+    #endif
+
     #if SSR_TYPE == 0
         #if defined DISTANT_HORIZONS || defined VOXY
             vec3 reflectedVector = reflect(normalize(fragpos), normal) * 768.0;

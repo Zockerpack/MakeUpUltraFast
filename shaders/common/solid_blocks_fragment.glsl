@@ -1,5 +1,9 @@
 #include "/lib/config.glsl"
 
+#if defined SHINY_MATERIALS && defined MATERIAL_GLOSS && defined GBUFFER_TERRAIN && !defined NETHER && !defined UNKNOWN_DIM
+    #define SHINY_ACTIVE
+#endif
+
 // MAIN FUNCTION ------------------
 
 #if defined THE_END
@@ -108,6 +112,13 @@ varying float isEndPortal;  // END PORTAL LIKE NEEDED
     varying float shadowDiffuse;
 #endif
 
+#ifdef SHINY_ACTIVE
+    varying float shinyType;  // 0: none, 1: metal, 2: gem
+    varying vec3 shinyZenith;
+    varying vec3 shinyHorizon;
+    varying vec3 shinyUp;
+#endif
+
 #if defined MATERIAL_GLOSS && !defined NETHER
     varying vec3 flatNormal;
     varying vec3 viewPositionNormalized;
@@ -136,6 +147,10 @@ varying float isEndPortal;  // END PORTAL LIKE NEEDED
 
 #if defined MATERIAL_GLOSS && !defined NETHER
     #include "/lib/material_gloss_fragment.glsl"
+#endif
+
+#ifdef SHINY_ACTIVE
+    #include "/lib/shiny_materials.glsl"
 #endif
 
 #if defined SHADOW_CASTING && SHADOW_LOCK > 0 && !defined NETHER
@@ -246,6 +261,10 @@ void main() {
         float shadowValue = abs((dayNightMix * 2.0) - 1.0);
     #endif
 
+    #ifdef SHINY_ACTIVE
+        vec3 shinyAlbedo = blockColor.rgb;
+    #endif
+
     #if defined GBUFFER_BEACONBEAM
         blockColor.rgb *= 1.5;
     #elif defined GBUFFER_ENTITY_GLOW
@@ -279,6 +298,18 @@ void main() {
 
         blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * 0.125);
         blockColor.rgb *= mix(vec3(1.0, 1.0, 1.0), vec3(NV_COLOR_R, NV_COLOR_G, NV_COLOR_B), nightVision);
+
+        #ifdef SHINY_ACTIVE
+            if(shinyType > 0.5) {
+                #ifdef THE_END
+                    vec3 shinyLightDir = (gbufferModelView * vec4(0.0, 0.89442719, 0.4472136, 0.0)).xyz;
+                #else
+                    vec3 shinyLightDir = mix(-sunPosition, sunPosition, dayNightMix);
+                #endif
+                vec3 shinyDirectLight = shadowValue * directLightColor * (1.0 - (rainStrength * 0.75));
+                blockColor.rgb = shiny_shade(shinyAlbedo, blockColor.rgb, shinyDirectLight, omniLight, shinyLightDir, clamp(lmcoordAlt.y, 0.0, 1.0), shinyType);
+            }
+        #endif
     #endif
 
     #if defined GBUFFER_ENTITIES

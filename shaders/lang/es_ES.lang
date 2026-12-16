@@ -8,6 +8,8 @@ profile.low=Bajo
 profile.medium=Medio
 profile.high=Alto
 profile.extremeplus=Alto (DoF)
+profile.very_high=Muy alto
+profile.ultra=Ultra
 
 profile.comment=Los perfiles "sin sombras" están pensados para máquinas de bajo rendimiento, sin considerar las sombras. Los perfiles tradicionales van agregando sombras de mejor calidad y efectos más avanzados y pesados. Probá las opciones disponibles y encontrá la combinación que mejor te funcione.
 
@@ -36,6 +38,9 @@ option.REFLECTION_SLIDER=Reflejo
 value.REFLECTION_SLIDER.0=Desactivado
 value.REFLECTION_SLIDER.1=Imagen invertida
 value.REFLECTION_SLIDER.2=Raymarching
+value.REFLECTION_SLIDER.3=Raytracing de alta calidad
+option.SHINY_MATERIALS=Materiales brillantes
+option.SHINY_MATERIALS.comment=Sombreado de alta calidad para bloques de metal y gemas (hierro, oro, cobre, diamante, esmeralda, lapislázuli): brillos físicos, reflejo del cielo y relieve de la textura. Requiere brillo de materiales.
 
 option.SHADOW_TYPE=Tipo de sombra
 value.SHADOW_TYPE.0=Simple
@@ -95,6 +100,7 @@ value.REFRACTION.1=Activado
 option.SSR_TYPE=Tipo de reflejo
 value.SSR_TYPE.0=Imagen invertida
 value.SSR_TYPE.1=Raymarching
+value.SSR_TYPE.2=Raytracing de alta calidad
 
 option.SUN_REFLECTION=Reflejo solar
 value.SUN_REFLECTION.0=Desactivado

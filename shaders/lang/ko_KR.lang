@@ -8,6 +8,8 @@ profile.low=낮음
 profile.medium=중간
 profile.high=높음
 profile.extremeplus=높음 (깊이 감지)
+profile.very_high=Very high
+profile.ultra=Ultra
 
 profile.comment="그림자 없음" 프로필은 저성능 기계를 위해 설계되었으며, 그림자를 무시합니다. 전통적인 프로필은 천천히 더 높은 품질의 그림자와 더 고급스러운 무거운 효과를 추가합니다. 사용 가능한 옵션을 실험해보고 가장 적합한 조합을 찾으십시오.
 
@@ -36,6 +38,9 @@ option.REFLECTION_SLIDER=반사
 value.REFLECTION_SLIDER.0=끔
 value.REFLECTION_SLIDER.1=반전 이미지
 value.REFLECTION_SLIDER.2=Raymarching
+value.REFLECTION_SLIDER.3=High quality raytracing
+option.SHINY_MATERIALS=Shiny materials
+option.SHINY_MATERIALS.comment=High quality shading for metal and gem blocks (iron, gold, copper, diamond, emerald, lapis): physically based highlights, sky reflections and surface relief. Requires material gloss.
 
 option.SHADOW_TYPE=그림자 유형
 value.SHADOW_TYPE.0=단순
@@ -95,6 +100,7 @@ value.REFRACTION.1=켬
 option.SSR_TYPE=반사 유형
 value.SSR_TYPE.0=반전 이미지
 value.SSR_TYPE.1=Raymarching
+value.SSR_TYPE.2=High quality raytracing
 
 option.SUN_REFLECTION=태양 반사
 value.SUN_REFLECTION.0=끔

@@ -20,6 +20,7 @@ Javier Garduño - GNU Lesser General Public License v3.0
 #define ENTITY_PORTAL         10091.0  // End Portal like
 #define ENTITY_STAINED        10079.0  // Glass
 #define ENTITY_METAL          10400.0  // Metal-like glossy blocks
+#define ENTITY_GEM            10401.0  // Gem-like glossy blocks
 #define ENTITY_SAND           10410.0  // Sand-like glossy blocks
 #define ENTITY_FABRIC         10440.0  // Fabric-like glossy blocks
 
@@ -28,7 +29,7 @@ Javier Garduño - GNU Lesser General Public License v3.0
 #define HORIZON_SKY_RAIN_COLOR vec3(0.35 , 0.425, 0.5)
 
 // Options
-#define REFLECTION_SLIDER 2 // [0 1 2] Reflection quality. - Flipped image: Inaccurate but quick reflection. - Raymarching: Raytraced Screen Space Reflection.
+#define REFLECTION_SLIDER 2 // [0 1 2 3] Reflection quality. - Flipped image: Inaccurate but quick reflection. - Raymarching: Raytraced Screen Space Reflection. - High quality raytracing: Precise screen space ray tracing, slower.
 
 #if REFLECTION_SLIDER == 0
     #define REFLECTION 0
@@ -42,7 +43,17 @@ Javier Garduño - GNU Lesser General Public License v3.0
     #define REFLECTION 1
     #define SSR_TYPE 1
     #define REFLEX_INDEX 0.7
+#elif REFLECTION_SLIDER == 3
+    #define REFLECTION 1
+    #define SSR_TYPE 2
+    #define REFLEX_INDEX 0.7
 #endif
+
+//#define SHINY_MATERIALS // High quality shading for metal and gem blocks (iron, gold, copper, diamond, emerald, lapis): physically based highlights, sky reflections and surface detail. Requires material gloss.
+
+// High quality ray tracing (SSR_TYPE 2)
+#define SSR_HQ_STEPS 32
+#define SSR_HQ_REFINE 6
 
 #define FOG_ACTIVE // Toggle fog
 #define NETHER_FOG_DISTANCE 1 // [0 1] // Sets Nether fog distance to half of the render distance (maximum of 96 blocks)

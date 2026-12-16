@@ -8,6 +8,8 @@ profile.low=Düşük
 profile.medium=Orta
 profile.high=Yüksek
 profile.extremeplus=Yüksek (AD)
+profile.very_high=Very high
+profile.ultra=Ultra
 
 profile.comment="Gölgesiz" profiller, gölgeler göz ardı edilerek düşük performanslı makineler için tasarlanmıştır. Geleneksel profiller yavaş yavaş daha kaliteli gölgeler ve daha gelişmiş ağır efektler ekler. Lütfen mevcut seçenekleri deneyin ve sizin için en iyi kombinasyonu bulun.
 
@@ -36,6 +38,9 @@ option.REFLECTION_SLIDER=Yansıma
 value.REFLECTION_SLIDER.0=Kapalı
 value.REFLECTION_SLIDER.1=Ters çevrilmiş
 value.REFLECTION_SLIDER.2=Işın yürüyüşü
+value.REFLECTION_SLIDER.3=High quality raytracing
+option.SHINY_MATERIALS=Shiny materials
+option.SHINY_MATERIALS.comment=High quality shading for metal and gem blocks (iron, gold, copper, diamond, emerald, lapis): physically based highlights, sky reflections and surface relief. Requires material gloss.
 
 option.SHADOW_TYPE=Gölge türü
 value.SHADOW_TYPE.0=Basit
@@ -95,6 +100,7 @@ value.REFRACTION.1=Açık
 option.SSR_TYPE=Yansıma türü
 value.SSR_TYPE.0=Ters çevrilmiş
 value.SSR_TYPE.1=Işık yürüyüşü
+value.SSR_TYPE.2=High quality raytracing
 
 option.SUN_REFLECTION=Güneş yansıması
 value.SUN_REFLECTION.0=Kapalı

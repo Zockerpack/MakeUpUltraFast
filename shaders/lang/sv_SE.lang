@@ -8,6 +8,8 @@ profile.low=Låg
 profile.medium=Medium
 profile.high=Hög
 profile.extremeplus=Hög (Skärpedjup)
+profile.very_high=Very high
+profile.ultra=Ultra
 
 profile.comment=De "skugglösa" profilerna är designade för datorer med låg prestanda, vilket inaktiverar skuggor. Traditionella profiler lägger långsamt till skuggor med högre kvalitet och mer avancerade tunga effekter. Var god experimentera med de tillgängliga alternativen och hitta den bästa kombinationen för dig.
 
@@ -36,6 +38,9 @@ option.REFLECTION_SLIDER=Reflektion
 value.REFLECTION_SLIDER.0=AV
 value.REFLECTION_SLIDER.1=Spegelbild
 value.REFLECTION_SLIDER.2=Raymarching
+value.REFLECTION_SLIDER.3=High quality raytracing
+option.SHINY_MATERIALS=Shiny materials
+option.SHINY_MATERIALS.comment=High quality shading for metal and gem blocks (iron, gold, copper, diamond, emerald, lapis): physically based highlights, sky reflections and surface relief. Requires material gloss.
 
 option.SHADOW_TYPE=Skuggtyp
 value.SHADOW_TYPE.0=Enkel
@@ -95,6 +100,7 @@ value.REFRACTION.1=PÅ
 option.SSR_TYPE=Reflektionstyp
 value.SSR_TYPE.0=Spegelbild
 value.SSR_TYPE.1=Raymarching
+value.SSR_TYPE.2=High quality raytracing
 
 option.SUN_REFLECTION=Solreflektion
 value.SUN_REFLECTION.0=AV

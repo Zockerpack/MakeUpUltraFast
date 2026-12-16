@@ -149,7 +149,7 @@ void voxy_emitFragment(VoxyFragmentParameters parameters) {
 
         if(customId == ENTITY_SAND) {  // Sand-like block
             lumaPower = 4.0;
-        } else if(customId == ENTITY_METAL) {  // Metal-like block
+        } else if(customId == ENTITY_METAL || customId == ENTITY_GEM) {  // Metal-like block
             lumaFactor = 1.35;
             lumaPower = -1.0;  // Metallic
             glossPower = 100.0;

@@ -8,6 +8,8 @@ profile.low=Low
 profile.medium=Medium
 profile.high=High
 profile.extremeplus=High (DoF)
+profile.very_high=Very high
+profile.ultra=Ultra
 
 profile.comment=The "shadowless" profiles are designed for low-performance machines, disregarding the shadows. Traditional profiles slowly add higher quality shadows and more advanced heavy effects. Please experiment with the available options and find the best combination for you.
 
@@ -36,6 +38,9 @@ option.REFLECTION_SLIDER=Reflection
 value.REFLECTION_SLIDER.0=Off
 value.REFLECTION_SLIDER.1=Flipped image
 value.REFLECTION_SLIDER.2=Raymarching
+value.REFLECTION_SLIDER.3=High quality raytracing
+option.SHINY_MATERIALS=Shiny materials
+option.SHINY_MATERIALS.comment=High quality shading for metal and gem blocks (iron, gold, copper, diamond, emerald, lapis): physically based highlights, sky reflections and surface relief. Requires material gloss.
 
 option.SHADOW_TYPE=Shadow type
 value.SHADOW_TYPE.0=Simple
@@ -95,6 +100,7 @@ value.REFRACTION.1=On
 option.SSR_TYPE=Reflection type
 value.SSR_TYPE.0=Flipped image
 value.SSR_TYPE.1=Raymarching
+value.SSR_TYPE.2=High quality raytracing
 
 option.SUN_REFLECTION=Sun reflection
 value.SUN_REFLECTION.0=Off

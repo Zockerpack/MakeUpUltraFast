@@ -8,6 +8,8 @@ profile.low=Низкий
 profile.medium=Средний
 profile.high=Высокий
 profile.extremeplus=Высокий (ГР)
+profile.very_high=Very high
+profile.ultra=Ultra
 
 profile.comment=Профили "БТ (без теней)" предназначены для слабых устройств и отключают тени. Обычные профили постепенно добавляют тени более высокого качества и более сложные тяжёлые эффекты. Поэкспериментируйте с доступными настройками, чтобы найти лучшую комбинацию для себя.
 
@@ -36,6 +38,9 @@ option.REFLECTION_SLIDER=Отражения
 value.REFLECTION_SLIDER.0=Выкл
 value.REFLECTION_SLIDER.1=Отзеркаленные
 value.REFLECTION_SLIDER.2=Объёмные
+value.REFLECTION_SLIDER.3=High quality raytracing
+option.SHINY_MATERIALS=Shiny materials
+option.SHINY_MATERIALS.comment=High quality shading for metal and gem blocks (iron, gold, copper, diamond, emerald, lapis): physically based highlights, sky reflections and surface relief. Requires material gloss.
 
 option.SHADOW_TYPE=Тип теней
 value.SHADOW_TYPE.0=Обычные
@@ -95,6 +100,7 @@ value.REFRACTION.1=Вкл
 option.SSR_TYPE=Тип отражения
 value.SSR_TYPE.0=Отзеркаленный
 value.SSR_TYPE.1=Объёмный
+value.SSR_TYPE.2=High quality raytracing
 
 option.SUN_REFLECTION=Отражения солнца и луны
 value.SUN_REFLECTION.0=Выкл

@@ -8,6 +8,8 @@ profile.low=低
 profile.medium=中
 profile.high=高
 profile.extremeplus=高 (景深)
+profile.very_high=Very high
+profile.ultra=Ultra
 
 profile.comment=“无阴影”配置文件是为低性能电脑设计的，不渲染阴影。 常规的配置文件会逐渐添加更高质量的阴影、更多高级的重量级效果。 请体验现有的选项，找到最适合你的配置组合。
 
@@ -36,6 +38,9 @@ option.REFLECTION_SLIDER=反射
 value.REFLECTION_SLIDER.0=关闭
 value.REFLECTION_SLIDER.1=图像翻转
 value.REFLECTION_SLIDER.2=光线步进
+value.REFLECTION_SLIDER.3=High quality raytracing
+option.SHINY_MATERIALS=Shiny materials
+option.SHINY_MATERIALS.comment=High quality shading for metal and gem blocks (iron, gold, copper, diamond, emerald, lapis): physically based highlights, sky reflections and surface relief. Requires material gloss.
 
 option.SHADOW_TYPE=阴影类型
 value.SHADOW_TYPE.0=简单
@@ -95,6 +100,7 @@ value.REFRACTION.1=开
 option.SSR_TYPE=反射类型
 value.SSR_TYPE.0=图像翻转
 value.SSR_TYPE.1=光线步进
+value.SSR_TYPE.2=High quality raytracing
 
 option.SUN_REFLECTION=太阳反射
 value.SUN_REFLECTION.0=关闭

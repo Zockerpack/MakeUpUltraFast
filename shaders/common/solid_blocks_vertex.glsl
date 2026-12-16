@@ -1,5 +1,9 @@
 #include "/lib/config.glsl"
 
+#if defined SHINY_MATERIALS && defined MATERIAL_GLOSS && defined GBUFFER_TERRAIN && !defined NETHER && !defined UNKNOWN_DIM
+    #define SHINY_ACTIVE
+#endif
+
 /* Color utils */
 
 #if defined THE_END
@@ -102,6 +106,13 @@ varying float isEndPortal;
     varying float shadowDiffuse;
 #endif
 
+#ifdef SHINY_ACTIVE
+    varying float shinyType;  // 0: none, 1: metal, 2: gem
+    varying vec3 shinyZenith;
+    varying vec3 shinyHorizon;
+    varying vec3 shinyUp;
+#endif
+
 #if defined MATERIAL_GLOSS && !defined NETHER
     varying vec3 flatNormal;
     varying vec3 viewPositionNormalized;
@@ -189,7 +200,7 @@ void main() {
 
         if(mc_Entity.x == ENTITY_SAND) {  // Sand-like block
             lumaPower = 4.0;
-        } else if(mc_Entity.x == ENTITY_METAL) {  // Metal-like block
+        } else if(mc_Entity.x == ENTITY_METAL || mc_Entity.x == ENTITY_GEM) {  // Metal-like block
             lumaFactor = 1.35;
             lumaPower = -1.0;  // Metallic
             glossPower = 100.0;
@@ -202,6 +213,21 @@ void main() {
         viewPositionNormalized = normalize(viewPosition.xyz);
 
         lmcoordAlt = lmcoord;
+    #endif
+
+    #ifdef SHINY_ACTIVE
+        shinyType = 0.0;
+        if(mc_Entity.x == ENTITY_METAL) {
+            shinyType = 1.0;
+        } else if(mc_Entity.x == ENTITY_GEM) {
+            shinyType = 2.0;
+        }
+
+        shinyZenith = dayBlend(ZENITH_SUNSET_COLOR, ZENITH_DAY_COLOR, ZENITH_NIGHT_COLOR);
+        shinyZenith = mix(shinyZenith, ZENITH_SKY_RAIN_COLOR * luma(shinyZenith), rainStrength);
+        shinyHorizon = dayBlend(HORIZON_SUNSET_COLOR, HORIZON_DAY_COLOR, HORIZON_NIGHT_COLOR);
+        shinyHorizon = mix(shinyHorizon, HORIZON_SKY_RAIN_COLOR * luma(shinyHorizon), rainStrength);
+        shinyUp = normalize(gbufferModelView[1].xyz);
     #endif
 
     #if defined GBUFFER_ENTITY_GLOW
