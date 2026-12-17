@@ -20,7 +20,6 @@ Javier Garduño - GNU Lesser General Public License v3.0
 #define ENTITY_PORTAL         10091.0  // End Portal like
 #define ENTITY_STAINED        10079.0  // Glass
 #define ENTITY_METAL          10400.0  // Metal-like glossy blocks
-#define ENTITY_GEM            10401.0  // Gem-like glossy blocks
 #define ENTITY_SAND           10410.0  // Sand-like glossy blocks
 #define ENTITY_FABRIC         10440.0  // Fabric-like glossy blocks
 
@@ -49,7 +48,12 @@ Javier Garduño - GNU Lesser General Public License v3.0
     #define REFLEX_INDEX 0.7
 #endif
 
-//#define SHINY_MATERIALS // High quality shading for metal and gem blocks (iron, gold, copper, diamond, emerald, lapis): physically based highlights, sky reflections and surface detail. Requires material gloss.
+#define WET_SURFACES 0 // [0 1 2] Wet surfaces while it rains. Wet: soaked blocks with a glossy sky sheen and rain ripples. Puddles: adds puddles with ray traced reflections, high impact.
+#define UNDERWATER_QUALITY 2 // [0 1 2 3] Underwater look. Original: MakeUp's classic fog. Realistic: light absorption by color, Snell's window and ripple. Caustics: adds caustics on sunlit underwater surfaces. Light shafts: adds volumetric caustic light shafts, high impact.
+
+// OptiFine only registers options used in a bare "#ifdef NAME" line
+#ifdef COLORED_SHADOW
+#endif
 
 // High quality ray tracing (SSR_TYPE 2)
 #define SSR_HQ_STEPS 32
@@ -72,7 +76,7 @@ Javier Garduño - GNU Lesser General Public License v3.0
 #define MOTION_BLUR_SAMPLES 4 // [3 4 5 6 7 8] Motion blur samples
 #define SUN_REFLECTION 1 // [0 1] Enable sun (or moon) reflection on water and glass
 
-#define SHADOW_TYPE 1 // [0 1] Sets the shadow type
+#define SHADOW_TYPE 1 // [0 1 2] Sets the shadow type. Ultra: contact hardening soft shadows (PCSS), sharp near the caster and softer with distance. High impact.
 #define SHADOW_BLUR 2.0 // [0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.1 2.2 2.3 2.4 2.5 2.6 2.7 2.8 2.9 3.0]  Shadow blur intensity
 #define COLORED_SHADOW // Attempts to tint the shadow of translucent objects, as well as the associated volumetric light (if active).
 #define WATER_ABSORPTION 0.10 // [0.02 0.04 0.06 0.08 0.10 0.12 0.14 0.16 0.18 0.20 0.22 0.24 0.26 0.28 0.30 0.32 0.34 0.36 0.38 0.40 0.42 0.44 0.46 0.48 0.50 0.52 0.54 0.56 0.58 0.60 0.62 0.64 0.66 0.68 0.70 0.72 0.74 0.76 0.78 0.80] Sets how much light the water absorbs. Low levels make the water more transparent. High levels make it more opaque.

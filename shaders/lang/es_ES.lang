@@ -39,12 +39,22 @@ value.REFLECTION_SLIDER.0=Desactivado
 value.REFLECTION_SLIDER.1=Imagen invertida
 value.REFLECTION_SLIDER.2=Raymarching
 value.REFLECTION_SLIDER.3=Raytracing de alta calidad
-option.SHINY_MATERIALS=Materiales brillantes
-option.SHINY_MATERIALS.comment=Sombreado de alta calidad para bloques de metal y gemas (hierro, oro, cobre, diamante, esmeralda, lapislázuli): brillos físicos, reflejo del cielo y relieve de la textura. Requiere brillo de materiales.
+option.UNDERWATER_QUALITY=Bajo el agua
+option.UNDERWATER_QUALITY.comment=Aspecto bajo el agua. Original: niebla clásica de MakeUp. Realista: absorción de luz por color, ventana de Snell y ondulación. Cáusticas: añade cáusticas en superficies sumergidas iluminadas. Rayos de luz: añade rayos de luz volumétricos, impacto alto.
+value.UNDERWATER_QUALITY.0=Original
+value.UNDERWATER_QUALITY.1=Realista
+value.UNDERWATER_QUALITY.2=Cáusticas
+value.UNDERWATER_QUALITY.3=Rayos de luz
+option.WET_SURFACES=Superficies mojadas
+option.WET_SURFACES.comment=Superficies mojadas cuando llueve. Mojado: bloques empapados con brillo del cielo y ondas de lluvia. Charcos: añade charcos con reflejos por raytracing, impacto alto.
+value.WET_SURFACES.0=No
+value.WET_SURFACES.1=Mojado
+value.WET_SURFACES.2=Charcos
 
 option.SHADOW_TYPE=Tipo de sombra
 value.SHADOW_TYPE.0=Simple
 value.SHADOW_TYPE.1=Filtrada
+value.SHADOW_TYPE.2=Ultra (PCSS)
 
 option.SHADOW_BLUR=Intensidad del desenfoque de sombra
 

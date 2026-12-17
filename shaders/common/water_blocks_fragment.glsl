@@ -82,6 +82,10 @@ uniform float blindness;
     uniform mat4 gbufferModelView;
 #endif
 
+#if UNDERWATER_QUALITY >= 2 && !(defined CLOUD_REFLECTION && (V_CLOUDS != 0 && !defined UNKNOWN_DIM) && !defined NETHER)
+    uniform mat4 gbufferModelViewInverse;
+#endif
+
 /* Ins / Outs */
 
 varying vec2 texcoord;
@@ -125,6 +129,9 @@ varying vec3 horizonSkyColor;
 #include "/lib/projection_utils.glsl"
 #include "/lib/basic_utils.glsl"
 #include "/lib/dither.glsl"
+#if UNDERWATER_QUALITY > 0
+    #include "/lib/underwater.glsl"
+#endif
 #include "/lib/water.glsl"
 
 #if defined SHADOW_CASTING && !defined NETHER
@@ -146,7 +153,7 @@ varying vec3 horizonSkyColor;
 void main() {
     vec2 eyeBrightSmoothFloat = vec2(eyeBrightnessSmooth);
 
-    #if SHADOW_TYPE == 1 || defined DISTANT_HORIZONS || (defined CLOUD_REFLECTION && (V_CLOUDS != 0 && !defined UNKNOWN_DIM) && !defined NETHER) || SSR_TYPE > 0
+    #if SHADOW_TYPE >= 1 || defined DISTANT_HORIZONS || (defined CLOUD_REFLECTION && (V_CLOUDS != 0 && !defined UNKNOWN_DIM) && !defined NETHER) || SSR_TYPE > 0
         #if AA_TYPE > 0
             float dither = shiftedRDither(gl_FragCoord.xy);
         #else
@@ -260,6 +267,24 @@ void main() {
 
             blockColor.rgb = water_shader(fragposition, surfaceNormal, blockColor.rgb, skyColorReflect, normalizedReflectWaterVector, fresnel, visibleSky, dither, directLightColor);
 
+        #endif
+
+        #if UNDERWATER_QUALITY > 0
+            if(isEyeInWater == 1) {
+                // Snell's window: at grazing angles the surface mirrors the water below.
+                // Widened and partial compared to reality, so the world above stays visible.
+                // Uses the flat surface normal, waves would break the window into patches.
+                float cosIncidence = abs(dot(normalize(fragposition), normalize(waterNormal)));
+                float snellWindow = mix(0.45, 1.0, smoothstep(0.08, 0.45, cosIncidence));
+                vec3 innerColor = uw_scatter_color(directLightColor, eyeBrightSmoothFloat.y * 0.004166666666666667, -0.3);
+                #if REFLECTION == 1
+                    float tirInfinite = 1.0;
+                    vec4 tirReflection = reflection_calc(fragposition, surfaceNormal, reflect(normalize(fragposition), surfaceNormal), tirInfinite, dither);
+                    innerColor = mix(innerColor, tirReflection.rgb, tirReflection.a * 0.85);
+                #endif
+                blockColor.rgb = mix(innerColor, blockColor.rgb, snellWindow);
+                blockColor.a = mix(1.0, blockColor.a, snellWindow);
+            }
         #endif
 
     } else {  // Otros translúcidos

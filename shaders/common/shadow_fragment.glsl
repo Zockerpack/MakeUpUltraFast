@@ -9,14 +9,14 @@ uniform sampler2D tex;
 varying vec2 texcoord;
 varying float is_noshadow;
 
-#ifdef COLORED_SHADOW
+#if defined COLORED_SHADOW || UNDERWATER_QUALITY >= 2
     varying float is_water;
 #endif
 
 // MAIN FUNCTION ------------------
 
 void main() {
-    #ifdef COLORED_SHADOW
+    #if defined COLORED_SHADOW || UNDERWATER_QUALITY >= 2
         if(is_water > 0.98)  // Water do not project shadows
             discard;
     #endif

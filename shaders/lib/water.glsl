@@ -140,6 +140,8 @@ vec3 refraction(vec3 fragpos, vec3 color, vec3 refraction) {
         pos = pos + refraction.xy * (0.075 / (1.0 + length(fragpos) * 0.4));
     #endif
 
+    vec3 refracted = texture2D(gaux1, pos.xy).rgb;
+
     float water_absortion;
     if (isEyeInWater == 0) {
         float water_distance = linearizeDepth(gl_FragCoord.z);
@@ -156,11 +158,26 @@ vec3 refraction(vec3 fragpos, vec3 color, vec3 refraction) {
         water_absortion = earth_distance - water_distance;
         water_absortion *= water_absortion;
         water_absortion = (1.0 / -((water_absortion * WATER_ABSORPTION) + 1.125)) + 1.0;
+
+        #if UNDERWATER_QUALITY >= 2 && !defined NETHER && !defined THE_END
+            // Caustics on the bottom, seen from above the water
+            if (earth_depth < 1.0) {
+                float water_depth = earth_distance - water_distance;
+                vec3 bottom_world = worldposition.xyz +
+                    mat3(gbufferModelViewInverse) * (fragpos * (earth_distance / water_distance - 1.0));
+
+                vec3 light_dir = normalize(mat3(gbufferModelViewInverse) * (worldTime > 12900 ? moonPosition : sunPosition));
+                float daylight = clamp(light_dir.y * 4.0, 0.0, 1.0) * (1.0 - rainStrength * 0.8);
+
+                float caustic = uw_caustic_at(bottom_world, light_dir, frameTimeCounter);
+                refracted += refracted * directLightColor * caustic * daylight * visibleSky * exp(-water_depth * 0.12) * 1.2;
+            }
+        #endif
     } else {
         water_absortion = 0.0;
     }
 
-    return mix(texture2D(gaux1, pos.xy).rgb, color, water_absortion);
+    return mix(refracted, color, water_absortion);
 }
 
 vec3 get_normals(vec3 bump, vec3 fragpos) {

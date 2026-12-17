@@ -1,7 +1,7 @@
 #include "/lib/config.glsl"
 
-#if defined SHINY_MATERIALS && defined MATERIAL_GLOSS && defined GBUFFER_TERRAIN && !defined NETHER && !defined UNKNOWN_DIM
-    #define SHINY_ACTIVE
+#if WET_SURFACES > 0 && defined GBUFFER_TERRAIN && !defined NETHER && !defined THE_END && !defined UNKNOWN_DIM
+    #define WET_ACTIVE
 #endif
 
 /* Color utils */
@@ -67,6 +67,10 @@ uniform mat4 gbufferProjectionInverse;
     uniform float frameTimeCounter;
 #endif
 
+#if defined WET_ACTIVE && WAVING != 1
+    uniform vec3 cameraPosition;
+#endif
+
 #if defined IS_IRIS && defined THE_END && MC_VERSION >= 12109
     uniform float endFlashIntensity;
 #endif
@@ -106,11 +110,13 @@ varying float isEndPortal;
     varying float shadowDiffuse;
 #endif
 
-#ifdef SHINY_ACTIVE
-    varying float shinyType;  // 0: none, 1: metal, 2: gem
-    varying vec3 shinyZenith;
-    varying vec3 shinyHorizon;
-    varying vec3 shinyUp;
+#ifdef WET_ACTIVE
+    varying vec3 wetWorldPos;
+    varying vec3 wetNormal;
+    varying vec3 wetUp;
+    varying vec3 wetZenith;
+    varying vec3 wetHorizon;
+    varying float wetSkyLight;
 #endif
 
 #if defined MATERIAL_GLOSS && !defined NETHER
@@ -200,7 +206,7 @@ void main() {
 
         if(mc_Entity.x == ENTITY_SAND) {  // Sand-like block
             lumaPower = 4.0;
-        } else if(mc_Entity.x == ENTITY_METAL || mc_Entity.x == ENTITY_GEM) {  // Metal-like block
+        } else if(mc_Entity.x == ENTITY_METAL) {  // Metal-like block
             lumaFactor = 1.35;
             lumaPower = -1.0;  // Metallic
             glossPower = 100.0;
@@ -215,19 +221,16 @@ void main() {
         lmcoordAlt = lmcoord;
     #endif
 
-    #ifdef SHINY_ACTIVE
-        shinyType = 0.0;
-        if(mc_Entity.x == ENTITY_METAL) {
-            shinyType = 1.0;
-        } else if(mc_Entity.x == ENTITY_GEM) {
-            shinyType = 2.0;
-        }
+    #ifdef WET_ACTIVE
+        wetWorldPos = position.xyz + cameraPosition;
+        wetNormal = normal;
+        wetUp = normalize(gbufferModelView[1].xyz);
+        wetSkyLight = clamp(lmcoord.y, 0.0, 1.0);
 
-        shinyZenith = dayBlend(ZENITH_SUNSET_COLOR, ZENITH_DAY_COLOR, ZENITH_NIGHT_COLOR);
-        shinyZenith = mix(shinyZenith, ZENITH_SKY_RAIN_COLOR * luma(shinyZenith), rainStrength);
-        shinyHorizon = dayBlend(HORIZON_SUNSET_COLOR, HORIZON_DAY_COLOR, HORIZON_NIGHT_COLOR);
-        shinyHorizon = mix(shinyHorizon, HORIZON_SKY_RAIN_COLOR * luma(shinyHorizon), rainStrength);
-        shinyUp = normalize(gbufferModelView[1].xyz);
+        wetZenith = dayBlend(ZENITH_SUNSET_COLOR, ZENITH_DAY_COLOR, ZENITH_NIGHT_COLOR);
+        wetZenith = mix(wetZenith, ZENITH_SKY_RAIN_COLOR * luma(wetZenith), rainStrength);
+        wetHorizon = dayBlend(HORIZON_SUNSET_COLOR, HORIZON_DAY_COLOR, HORIZON_NIGHT_COLOR);
+        wetHorizon = mix(wetHorizon, HORIZON_SKY_RAIN_COLOR * luma(wetHorizon), rainStrength);
     #endif
 
     #if defined GBUFFER_ENTITY_GLOW

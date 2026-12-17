@@ -4,6 +4,10 @@ Fragment shadow function.
 Javier Garduño - GNU Lesser General Public License v3.0
 */
 
+#if SHADOW_TYPE == 2
+    #include "/lib/shadow_pcss.glsl"
+#endif
+
 float get_shadow(vec3 the_shadow_pos, float dither) {
     float shadow_sample = 1.0;
 
@@ -28,6 +32,10 @@ float get_shadow(vec3 the_shadow_pos, float dither) {
 
         // shadow_sample *= 0.5;
         shadow_sample *= 0.25;
+    #elif SHADOW_TYPE == 2  // Ultra (PCSS)
+        float pcss_radius;
+        float pcss_bias;
+        shadow_sample = pcss_shadow(the_shadow_pos, dither, pcss_radius, pcss_bias);
     #endif
 
     return shadow_sample;
@@ -148,6 +156,33 @@ float get_shadow(vec3 the_shadow_pos, float dither) {
             shadow_color_a.rgb = mix(shadow_color_a.rgb, vec3(1.0), shadow_detector_a);
 
             return shadow_color_a.rgb;
+
+        #elif SHADOW_TYPE == 2  // Ultra (PCSS)
+            // Opaque shadow with contact hardening
+            float pcss_radius;
+            float pcss_bias;
+            float opaque = pcss_shadow(the_shadow_pos, dither, pcss_radius, pcss_bias);
+
+            // Tint of translucent blocks in front, filtered with the same kernel
+            mat2 rotation = pcss_rotation(dither);
+            vec3 tint = vec3(0.0);
+            for (int i = 0; i < 6; i++) {
+                vec2 coord = the_shadow_pos.xy + rotation * pcss_disk[i * 3] * pcss_radius;
+                vec3 sample_tint = vec3(1.0);
+                float translucent_free = shadow2D(shadowtex0, vec3(coord, the_shadow_pos.z - pcss_bias)).r;
+                if (translucent_free < 1.0) {
+                    float opaque_free = shadow2D(shadowtex1, vec3(coord, the_shadow_pos.z - pcss_bias)).r;
+                    if (opaque_free > translucent_free) {
+                        vec4 color = texture2D(shadowcolor0, coord);
+                        float alpha_complement = 1.0 - color.a;
+                        vec3 colored = mix(color.rgb, vec3(1.0), alpha_complement) * alpha_complement;
+                        sample_tint = mix(vec3(1.0), colored, opaque_free - translucent_free);
+                    }
+                }
+                tint += sample_tint;
+            }
+
+            return clamp((tint / 6.0) * opaque, vec3(0.0), vec3(1.0));
         #endif
     }
 

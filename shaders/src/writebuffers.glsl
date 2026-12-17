@@ -1,4 +1,10 @@
-#if defined GBUFFER_ENTITIES || defined GBUFFER_ENTITIES_GLOW || defined GBUFFER_BLOCK || defined GBUFFER_BLOCK_TRANSLUCENT || defined GBUFFER_TEXTURED || defined GBUFFER_HAND || defined GBUFFER_HAND_WATER || defined GBUFFER_ARMOR_GLINT || defined GBUFFER_SPIDEREYES || defined GBUFFER_WEATHER || defined GBUFFER_PARTICLES || defined GBUFFER_PARTICLES_TRANSLUCENT
+#if defined WET_ACTIVE && WET_SURFACES == 2
+    /* DRAWBUFFERS:12 */
+    blockColor = clamp(blockColor, vec4(0.0), vec4(vec3(50.0), 1.0));
+    gl_FragData[0] = blockColor;
+    // Puddle mask for deferred.fsh, below 0.5 (higher values are the selective TAA entity mask)
+    gl_FragData[1] = vec4(wetPuddle > 0.01 ? 0.02 + wetPuddle * 0.45 : 0.0, 0.0, 0.0, 1.0);
+#elif defined GBUFFER_ENTITIES || defined GBUFFER_ENTITIES_GLOW || defined GBUFFER_BLOCK || defined GBUFFER_BLOCK_TRANSLUCENT || defined GBUFFER_TEXTURED || defined GBUFFER_HAND || defined GBUFFER_HAND_WATER || defined GBUFFER_ARMOR_GLINT || defined GBUFFER_SPIDEREYES || defined GBUFFER_WEATHER || defined GBUFFER_PARTICLES || defined GBUFFER_PARTICLES_TRANSLUCENT
     #if defined GBUFFER_ENTITIES && MC_VERSION >= 260000
         /* DRAWBUFFERS:142 */
         blockColor = clamp(blockColor, vec4(0.0), vec4(vec3(50.0), 1.0));

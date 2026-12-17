@@ -39,12 +39,22 @@ value.REFLECTION_SLIDER.0=Off
 value.REFLECTION_SLIDER.1=Flipped image
 value.REFLECTION_SLIDER.2=Raymarching
 value.REFLECTION_SLIDER.3=High quality raytracing
-option.SHINY_MATERIALS=Shiny materials
-option.SHINY_MATERIALS.comment=High quality shading for metal and gem blocks (iron, gold, copper, diamond, emerald, lapis): physically based highlights, sky reflections and surface relief. Requires material gloss.
+option.UNDERWATER_QUALITY=Underwater
+option.UNDERWATER_QUALITY.comment=Underwater look. Original: MakeUp's classic fog. Realistic: light absorption by color, Snell's window and ripple. Caustics: adds caustics on sunlit underwater surfaces. Light shafts: adds volumetric light shafts, high impact.
+value.UNDERWATER_QUALITY.0=Original
+value.UNDERWATER_QUALITY.1=Realistic
+value.UNDERWATER_QUALITY.2=Caustics
+value.UNDERWATER_QUALITY.3=Light shafts
+option.WET_SURFACES=Wet surfaces
+option.WET_SURFACES.comment=Wet surfaces while it rains. Wet: soaked blocks with a glossy sky sheen and rain ripples. Puddles: adds puddles with ray traced reflections, high impact.
+value.WET_SURFACES.0=Off
+value.WET_SURFACES.1=Wet
+value.WET_SURFACES.2=Puddles
 
 option.SHADOW_TYPE=Shadow type
 value.SHADOW_TYPE.0=Simple
 value.SHADOW_TYPE.1=Filtered
+value.SHADOW_TYPE.2=Ultra (PCSS)
 
 option.SHADOW_BLUR=Shadow blur intensity
 

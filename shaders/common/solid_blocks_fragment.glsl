@@ -1,7 +1,7 @@
 #include "/lib/config.glsl"
 
-#if defined SHINY_MATERIALS && defined MATERIAL_GLOSS && defined GBUFFER_TERRAIN && !defined NETHER && !defined UNKNOWN_DIM
-    #define SHINY_ACTIVE
+#if WET_SURFACES > 0 && defined GBUFFER_TERRAIN && !defined NETHER && !defined THE_END && !defined UNKNOWN_DIM
+    #define WET_ACTIVE
 #endif
 
 // MAIN FUNCTION ------------------
@@ -77,6 +77,14 @@ uniform float blindness;
 
 uniform vec3 cameraPosition;
 
+#ifdef WET_ACTIVE
+    uniform float rainWetness;
+    uniform sampler2D noisetex;
+    #if !(defined THE_END || (SHADOW_LOCK > 0 && defined SHADOW_CASTING && !defined NETHER))
+        uniform mat4 gbufferModelView;
+    #endif
+#endif
+
 #if defined THE_END || (SHADOW_LOCK > 0 && defined SHADOW_CASTING && !defined NETHER)
     uniform mat4 gbufferModelView;
 #endif
@@ -112,11 +120,13 @@ varying float isEndPortal;  // END PORTAL LIKE NEEDED
     varying float shadowDiffuse;
 #endif
 
-#ifdef SHINY_ACTIVE
-    varying float shinyType;  // 0: none, 1: metal, 2: gem
-    varying vec3 shinyZenith;
-    varying vec3 shinyHorizon;
-    varying vec3 shinyUp;
+#ifdef WET_ACTIVE
+    varying vec3 wetWorldPos;
+    varying vec3 wetNormal;
+    varying vec3 wetUp;
+    varying vec3 wetZenith;
+    varying vec3 wetHorizon;
+    varying float wetSkyLight;
 #endif
 
 #if defined MATERIAL_GLOSS && !defined NETHER
@@ -149,8 +159,8 @@ varying float isEndPortal;  // END PORTAL LIKE NEEDED
     #include "/lib/material_gloss_fragment.glsl"
 #endif
 
-#ifdef SHINY_ACTIVE
-    #include "/lib/shiny_materials.glsl"
+#ifdef WET_ACTIVE
+    #include "/lib/wetness.glsl"
 #endif
 
 #if defined SHADOW_CASTING && SHADOW_LOCK > 0 && !defined NETHER
@@ -212,7 +222,13 @@ void main() {
     #endif
 
     #ifdef GBUFFER_WEATHER
-        blockColor.a *= .5;
+        blockColor.a *= .6;
+    #endif
+
+    #ifdef WET_ACTIVE
+        float wetExposure = wet_exposure();
+        float wetPuddle = wet_puddle(wetExposure, dot(normalize(wetNormal), wetUp));
+        blockColor.rgb = wet_darken(blockColor.rgb, wetExposure, wetPuddle);
     #endif
 
     #if defined GBUFFER_ENTITIES
@@ -261,10 +277,6 @@ void main() {
         float shadowValue = abs((dayNightMix * 2.0) - 1.0);
     #endif
 
-    #ifdef SHINY_ACTIVE
-        vec3 shinyAlbedo = blockColor.rgb;
-    #endif
-
     #if defined GBUFFER_BEACONBEAM
         blockColor.rgb *= 1.5;
     #elif defined GBUFFER_ENTITY_GLOW
@@ -299,15 +311,9 @@ void main() {
         blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * 0.125);
         blockColor.rgb *= mix(vec3(1.0, 1.0, 1.0), vec3(NV_COLOR_R, NV_COLOR_G, NV_COLOR_B), nightVision);
 
-        #ifdef SHINY_ACTIVE
-            if(shinyType > 0.5) {
-                #ifdef THE_END
-                    vec3 shinyLightDir = (gbufferModelView * vec4(0.0, 0.89442719, 0.4472136, 0.0)).xyz;
-                #else
-                    vec3 shinyLightDir = mix(-sunPosition, sunPosition, dayNightMix);
-                #endif
-                vec3 shinyDirectLight = shadowValue * directLightColor * (1.0 - (rainStrength * 0.75));
-                blockColor.rgb = shiny_shade(shinyAlbedo, blockColor.rgb, shinyDirectLight, omniLight, shinyLightDir, clamp(lmcoordAlt.y, 0.0, 1.0), shinyType);
+        #ifdef WET_ACTIVE
+            if(wetExposure > 0.01) {
+                blockColor.rgb = wet_sheen(blockColor.rgb, wetExposure, wetPuddle);
             }
         #endif
     #endif

@@ -12,7 +12,7 @@ uniform mat4 shadowModelViewInverse;
 varying vec2 texcoord;
 varying float is_noshadow;
 
-#ifdef COLORED_SHADOW
+#if defined COLORED_SHADOW || UNDERWATER_QUALITY >= 2
     varying float is_water;
 #endif
 
@@ -37,7 +37,7 @@ void main() {
         is_noshadow = 1.0;
     }
 
-    #ifdef COLORED_SHADOW
+    #if defined COLORED_SHADOW || UNDERWATER_QUALITY >= 2
         is_water = 0.0;
 
         if(mc_Entity.x == ENTITY_WATER) {

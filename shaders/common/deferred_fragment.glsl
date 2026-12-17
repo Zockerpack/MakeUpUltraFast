@@ -1,5 +1,9 @@
 #include "/lib/config.glsl"
 
+#if WET_SURFACES == 2 && !defined NETHER && !defined THE_END && !defined UNKNOWN_DIM
+    #define PUDDLE_REFLECTIONS
+#endif
+
 /* Color utils */
 
 #ifdef THE_END
@@ -61,6 +65,20 @@ uniform float pixelSizeY;
     uniform sampler2D colortex2;
 #endif
 
+#ifdef PUDDLE_REFLECTIONS
+    #if !(AO == 1 || (V_CLOUDS != 0 && !defined UNKNOWN_DIM))
+        uniform mat4 gbufferProjection;
+        uniform sampler2D colortex2;
+    #endif
+    #if defined DISTANT_HORIZONS
+        uniform sampler2D dhDepthTex1;
+        #if !(V_CLOUDS != 0 && !defined UNKNOWN_DIM)
+            uniform float dhNearPlane;
+            uniform float dhFarPlane;
+        #endif
+    #endif
+#endif
+
 /* Ins / Outs */
 
 varying vec2 texcoord;
@@ -85,7 +103,7 @@ varying vec3 upVector;  // Flat
     #include "/lib/depth_dh.glsl"
 #endif
 
-#if AO == 1 || (V_CLOUDS != 0 && !defined UNKNOWN_DIM)
+#if AO == 1 || (V_CLOUDS != 0 && !defined UNKNOWN_DIM) || defined PUDDLE_REFLECTIONS
     #include "/lib/dither.glsl"
 #endif
 
@@ -93,8 +111,15 @@ varying vec3 upVector;  // Flat
     #include "/lib/ao.glsl"
 #endif
 
-#if (V_CLOUDS != 0 && !defined UNKNOWN_DIM)
+#if (V_CLOUDS != 0 && !defined UNKNOWN_DIM) || defined PUDDLE_REFLECTIONS
     #include "/lib/projection_utils.glsl"
+#endif
+
+#ifdef PUDDLE_REFLECTIONS
+    #include "/lib/ssr_hq.glsl"
+#endif
+
+#if (V_CLOUDS != 0 && !defined UNKNOWN_DIM)
 
     #ifdef THE_END
         #include "/lib/volumetric_clouds_end.glsl"
@@ -114,7 +139,7 @@ void main() {
 
     vec3 eyeDirection = vec3(1.0);
 
-    #if AO == 1 || (V_CLOUDS != 0 && !defined UNKNOWN_DIM)
+    #if AO == 1 || (V_CLOUDS != 0 && !defined UNKNOWN_DIM) || defined PUDDLE_REFLECTIONS
         #if AA_TYPE > 0
             float dither = shiftedSemiblue(gl_FragCoord.xy);
         #else
@@ -192,6 +217,32 @@ void main() {
             blockColor.rgb = mix(NIGHT_CORRECTION * WATER_COLOR * ((eyeBrightSmoothFloat.y * .8 + 48) * 0.004166666666666667), blockColor.rgb, max(clamp(eyeDirection.y - 0.1, 0.0, 1.0), rainStrength));
         }
     }
+
+    #ifdef PUDDLE_REFLECTIONS
+        // Puddles (mask from gbuffers_terrain): flat, so the normal is simply "up"
+        if(depth < 1.0) {
+            float puddleCode = texture2DLod(colortex2, texcoord, 0.0).r;
+            if(puddleCode > 0.015 && puddleCode < 0.5) {
+                float puddle = clamp((puddleCode - 0.02) / 0.45, 0.0, 1.0);
+
+                vec4 puddlePos = gbufferProjectionInverse * vec4(vec3(texcoord, depth) * 2.0 - 1.0, 1.0);
+                puddlePos.xyz /= puddlePos.w;
+                vec3 puddleView = normalize(puddlePos.xyz);
+                vec3 puddleReflected = reflect(puddleView, upVector);
+
+                vec4 puddleHit = hq_raytrace(depthtex0, puddlePos.xyz, puddleReflected, dither);
+                if(puddleHit.z > 0.5) {
+                    float cosTheta = clamp(dot(-puddleView, upVector), 0.0, 1.0);
+                    float f = 1.0 - cosTheta;
+                    float f2 = f * f;
+                    float fresnel = 0.02 + 0.98 * f2 * f2 * f;
+
+                    vec3 hitColor = texture2DLod(colortex1, puddleHit.xy, 0.0).rgb;
+                    blockColor.rgb = mix(blockColor.rgb, hitColor, clamp(fresnel * puddle * puddleHit.w, 0.0, 1.0));
+                }
+            }
+        }
+    #endif
 
     blockColor = clamp(blockColor, vec4(0.0), vec4(vec3(50.0), 1.0));
     /* DRAWBUFFERS:14 */
