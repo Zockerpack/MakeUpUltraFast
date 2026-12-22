@@ -1,9 +1,18 @@
-# MakeUp Ultra Fast
+# MakeUp Ultra Fast (fork)
 High performance Minecraft shader (Java).
 
-## Version: 9.6b
+This is a fork of [MakeUp Ultra Fast](https://github.com/javiergcim/MakeUpUltraFast) by javiergcim. All credit for the original shader goes to its author.
+
+## Version: 1.0f
 
 ### This version works in Optifine and Iris 1.5.1 or higher.
+
+## What this fork adds
+* Two new profiles, **Very high** and **Ultra**, with higher quality settings
+* Support for Minecraft 1.12.2 Forge with the Distant Horizons mod
+
+## Building
+Run `make` to create the shader pack ZIP in `build/`. Copy it into your `shaderpacks` folder.
 
 ## Main features
 * Optional shadows
