@@ -4,6 +4,10 @@
     #define WET_ACTIVE
 #endif
 
+#if POM > 0 && defined GBUFFER_TERRAIN
+    #define POM_ACTIVE
+#endif
+
 /* Color utils */
 
 #if defined THE_END
@@ -71,6 +75,18 @@ uniform mat4 gbufferProjectionInverse;
     uniform vec3 cameraPosition;
 #endif
 
+#ifdef POM_ACTIVE
+    attribute vec4 at_tangent;
+    #if WAVING != 1
+        attribute vec2 mc_midTexCoord;
+    #endif
+    #if !(defined SHADOW_CASTING && !defined NETHER)
+        uniform vec3 shadowLightPosition;
+    #endif
+    uniform sampler2D tex;
+    uniform ivec2 atlasSize;
+#endif
+
 #if defined IS_IRIS && defined THE_END && MC_VERSION >= 12109
     uniform float endFlashIntensity;
 #endif
@@ -108,6 +124,15 @@ varying float isEndPortal;
 #if defined SHADOW_CASTING && !defined NETHER
     varying vec3 shadowPos;
     varying float shadowDiffuse;
+#endif
+
+#ifdef POM_ACTIVE
+    varying vec2 pomTileMid;
+    varying vec2 pomTileHalf;
+    varying vec3 pomViewTS;
+    varying vec3 pomLightTS;
+    varying float pomFlag;
+    varying float pomAverageLuma;
 #endif
 
 #ifdef WET_ACTIVE
@@ -219,6 +244,38 @@ void main() {
         viewPositionNormalized = normalize(viewPosition.xyz);
 
         lmcoordAlt = lmcoord;
+    #endif
+
+    #ifdef POM_ACTIVE
+        pomFlag = float(mc_Entity.x == ENTITY_POM);
+        pomTileMid = (gl_TextureMatrix[0] * vec4(mc_midTexCoord, 0.0, 1.0)).xy;
+        pomTileHalf = abs(texcoord - pomTileMid);
+
+        // Average brightness of this block's texture (4x4 samples, once per vertex)
+        pomAverageLuma = 0.5;
+        if(pomFlag > 0.5) {
+            float lumaSum = 0.0;
+            for(int y = 0; y < 4; y++) {
+                for(int x = 0; x < 4; x++) {
+                    vec2 sampleCoord = pomTileMid - pomTileHalf + (vec2(x, y) + 0.5) * 0.5 * pomTileHalf;
+                    lumaSum += dot(texture2DLod(tex, sampleCoord, 0.0).rgb, vec3(0.299, 0.587, 0.114));
+                }
+            }
+            pomAverageLuma = lumaSum / 16.0;
+        }
+
+        // Tangent frame (OptiFine: tangent along +u, w gives the +v side)
+        vec3 pomN = normalize(normal);
+        vec3 pomT = normalize(gl_NormalMatrix * at_tangent.xyz);
+        vec3 pomB = normalize(cross(pomN, pomT)) * (at_tangent.w < 0.0 ? -1.0 : 1.0);
+        pomViewTS = vec3(dot(viewPosition.xyz, pomT), dot(viewPosition.xyz, pomB), dot(viewPosition.xyz, pomN));
+
+        #ifdef THE_END
+            vec3 pomLight = (gbufferModelView * vec4(0.0, 0.89442719, 0.4472136, 0.0)).xyz;
+        #else
+            vec3 pomLight = shadowLightPosition;
+        #endif
+        pomLightTS = vec3(dot(pomLight, pomT), dot(pomLight, pomB), dot(pomLight, pomN));
     #endif
 
     #ifdef WET_ACTIVE

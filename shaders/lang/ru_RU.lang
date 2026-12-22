@@ -50,6 +50,11 @@ option.WET_SURFACES.comment=Wet surfaces while it rains. Wet: soaked blocks with
 value.WET_SURFACES.0=Off
 value.WET_SURFACES.1=Wet
 value.WET_SURFACES.2=Puddles
+option.POM=Parallax (POM)
+option.POM.comment=Parallax occlusion mapping on stone, bricks, planks, logs and ores. The depth comes from the texture brightness, works with any texture pack. Deep adds self shadowing.
+value.POM.0=Off
+value.POM.1=Subtle
+value.POM.2=Deep
 
 option.SHADOW_TYPE=Тип теней
 value.SHADOW_TYPE.0=Обычные

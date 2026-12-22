@@ -50,6 +50,11 @@ option.WET_SURFACES.comment=Superficies mojadas cuando llueve. Mojado: bloques e
 value.WET_SURFACES.0=No
 value.WET_SURFACES.1=Mojado
 value.WET_SURFACES.2=Charcos
+option.POM=Relieve (POM)
+option.POM.comment=Mapeo de oclusión por paralaje en piedra, ladrillos, tablas, troncos y minerales. La profundidad se obtiene del brillo de la textura, funciona con cualquier paquete de texturas. Profundo añade sombras propias.
+value.POM.0=No
+value.POM.1=Sutil
+value.POM.2=Profundo
 
 option.SHADOW_TYPE=Tipo de sombra
 value.SHADOW_TYPE.0=Simple

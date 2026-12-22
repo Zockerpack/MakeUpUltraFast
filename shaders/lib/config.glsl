@@ -20,6 +20,7 @@ Javier Garduño - GNU Lesser General Public License v3.0
 #define ENTITY_PORTAL         10091.0  // End Portal like
 #define ENTITY_STAINED        10079.0  // Glass
 #define ENTITY_METAL          10400.0  // Metal-like glossy blocks
+#define ENTITY_POM            10450.0  // Blocks with parallax occlusion mapping
 #define ENTITY_SAND           10410.0  // Sand-like glossy blocks
 #define ENTITY_FABRIC         10440.0  // Fabric-like glossy blocks
 
@@ -48,6 +49,7 @@ Javier Garduño - GNU Lesser General Public License v3.0
     #define REFLEX_INDEX 0.7
 #endif
 
+#define POM 0 // [0 1 2] Parallax occlusion mapping on stone, bricks, planks, logs and ores. The depth comes from the texture brightness, works with any texture pack. Deep adds self shadowing.
 #define WET_SURFACES 0 // [0 1 2] Wet surfaces while it rains. Wet: soaked blocks with a glossy sky sheen and rain ripples. Puddles: adds puddles with ray traced reflections, high impact.
 #define UNDERWATER_QUALITY 2 // [0 1 2 3] Underwater look. Original: MakeUp's classic fog. Realistic: light absorption by color, Snell's window and ripple. Caustics: adds caustics on sunlit underwater surfaces. Light shafts: adds volumetric caustic light shafts, high impact.
 

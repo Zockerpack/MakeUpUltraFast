@@ -4,6 +4,10 @@
     #define WET_ACTIVE
 #endif
 
+#if POM > 0 && defined GBUFFER_TERRAIN
+    #define POM_ACTIVE
+#endif
+
 // MAIN FUNCTION ------------------
 
 #if defined THE_END
@@ -120,6 +124,15 @@ varying float isEndPortal;  // END PORTAL LIKE NEEDED
     varying float shadowDiffuse;
 #endif
 
+#ifdef POM_ACTIVE
+    varying vec2 pomTileMid;
+    varying vec2 pomTileHalf;
+    varying vec3 pomViewTS;
+    varying vec3 pomLightTS;
+    varying float pomFlag;
+    varying float pomAverageLuma;
+#endif
+
 #ifdef WET_ACTIVE
     varying vec3 wetWorldPos;
     varying vec3 wetNormal;
@@ -163,6 +176,11 @@ varying float isEndPortal;  // END PORTAL LIKE NEEDED
     #include "/lib/wetness.glsl"
 #endif
 
+#ifdef POM_ACTIVE
+    uniform ivec2 atlasSize;
+    #include "/lib/pom.glsl"
+#endif
+
 #if defined SHADOW_CASTING && SHADOW_LOCK > 0 && !defined NETHER
     #include "/lib/shadow_vertex.glsl"
 #endif
@@ -198,7 +216,12 @@ void main() {
         }
         blockColor *= tintColor;
     #else
-        vec4 blockColor = texture2D(tex, texcoord) * tintColor;
+        #ifdef POM_ACTIVE
+            float pomShadow;
+            vec4 blockColor = pom_sample(pomShadow) * tintColor;
+        #else
+            vec4 blockColor = texture2D(tex, texcoord) * tintColor;
+        #endif
     #endif
 
     #if defined GBUFFER_ENTITIES
@@ -275,6 +298,10 @@ void main() {
         #endif
     #else
         float shadowValue = abs((dayNightMix * 2.0) - 1.0);
+    #endif
+
+    #ifdef POM_ACTIVE
+        shadowValue *= pomShadow;  // Parallax self shadowing
     #endif
 
     #if defined GBUFFER_BEACONBEAM
