@@ -3,7 +3,7 @@ High performance Minecraft shader (Java).
 
 This is a fork of [MakeUp Ultra Fast](https://github.com/javiergcim/MakeUpUltraFast) by javiergcim. All credit for the original shader goes to its author.
 
-## Version: 1.0f
+## Version: 1.1f
 
 ### This version works in Optifine and Iris 1.5.1 or higher.
 
