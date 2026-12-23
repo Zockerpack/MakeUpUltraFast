@@ -80,8 +80,15 @@ vec4 hq_raytrace(sampler2D depth_tex, vec3 origin, vec3 direction, float dither)
     }
     float t_min = min(2.0 / length_px, 1.0);
 
-    vec2 edge_end = abs((start.xy + delta.xy) * 2.0 - 1.0);
-    vec4 miss = vec4(start.xy + delta.xy, 0.0, clamp((1.0 - max(edge_end.x, edge_end.y)) * 10.0, 0.0, 1.0));
+    vec2 end = start.xy + delta.xy;
+    vec2 edge_end = abs(end * 2.0 - 1.0);
+    float miss_confidence = clamp((1.0 - max(edge_end.x, edge_end.y)) * 10.0, 0.0, 1.0);
+    // The miss color is only meaningful if what is on screen at the ray end is far away
+    // (distant terrain or sky). A near object there (e.g. a tree in front of the water)
+    // would otherwise be smeared into the reflection.
+    float end_ratio = ssr_scene_distance(depth_tex, end) / ssr_view_distance(start.z + delta.z);
+    miss_confidence *= smoothstep(0.3, 0.6, end_ratio);
+    vec4 miss = vec4(end, 0.0, miss_confidence);
 
     float prev_t = t_min;
     float prev_distance = ssr_view_distance(start.z + delta.z * t_min);
@@ -112,7 +119,22 @@ vec4 hq_raytrace(sampler2D depth_tex, vec3 origin, vec3 direction, float dither)
                     }
                 }
 
-                vec2 hit = (start + delta * hi).xy;
+                // Validate the refined hit: on a continuous surface the ray is now just behind it.
+                // A large gap means the ray passed behind a foreground object (depth
+                // discontinuity), so it is not a hit: keep marching.
+                vec3 hit_pos = start + delta * hi;
+                float hit_ray_distance = ssr_view_distance(hit_pos.z);
+                float hit_gap = hit_ray_distance - ssr_scene_distance(depth_tex, hit_pos.xy);
+                float hit_thickness =
+                    abs(hit_ray_distance - ssr_view_distance(start.z + delta.z * lo)) +
+                    0.3 + hit_ray_distance * 0.02;
+                if (hit_gap > hit_thickness) {
+                    prev_t = t;
+                    prev_distance = ray_distance;
+                    continue;
+                }
+
+                vec2 hit = hit_pos.xy;
 
                 // Fade near screen borders, where the missing information is most visible
                 vec2 edge = abs(hit * 2.0 - 1.0);
