@@ -130,7 +130,7 @@ varying float isEndPortal;
 #endif
 
 attribute vec4 mc_Entity;
-attribute int blockEntityId;
+uniform int blockEntityId;
 
 #if WAVING == 1
     attribute vec2 mc_midTexCoord;
@@ -177,7 +177,7 @@ void main() {
 
     // Portal like flag
     isEndPortal = 0.0;
-    if (blockEntityId == ENTITY_PORTAL || mc_Entity.x == ENTITY_PORTAL) {
+    if (float(blockEntityId) == ENTITY_PORTAL || mc_Entity.x == ENTITY_PORTAL) {
         isEndPortal = 1.0;
     }
 
