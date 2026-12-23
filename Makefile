@@ -1,5 +1,5 @@
 NAME    := MakeUpUltraFast
-VERSION := $(shell sed -n 's/^## Version: *//p' README.md)
+VERSION := $(shell cat VERSION)
 BUILD   := build
 ZIP     := $(BUILD)/$(NAME)-$(VERSION).zip
 FILES   := shaders LICENSE Credits README.md
